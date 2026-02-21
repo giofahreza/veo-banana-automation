@@ -1,0 +1,19 @@
+{
+  "name": "veo-auto",
+  "version": "1.0.0",
+  "description": "Automate Veo 3 video generation via Gemini web UI",
+  "scripts": {
+    "start": "ts-node src/index.ts",
+    "inspect": "ts-node src/inspect.ts",
+    "build": "tsc"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "playwright": "^1.49.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.6.0"
+  }
+}

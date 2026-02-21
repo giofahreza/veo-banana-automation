@@ -1,0 +1,14 @@
+[
+  {
+    "id": "account1",
+    "email": "your.first.account@gmail.com",
+    "status": "active",
+    "limitReachedAt": null
+  },
+  {
+    "id": "account2",
+    "email": "your.second.account@gmail.com",
+    "status": "active",
+    "limitReachedAt": null
+  }
+]

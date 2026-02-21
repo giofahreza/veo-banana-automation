@@ -1,0 +1,27 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+
+# Environment variables
+.env
+
+# Generated output (large media files)
+output/
+
+# Browser profiles (contain session data)
+profiles/
+
+# Playwright MCP artifacts
+.playwright-mcp/
+
+# Queue and runtime state (can be regenerated)
+data/queue.json
+
+# Cookies (sensitive auth data)
+data/cookies/
+
+# OS
+.DS_Store
+Thumbs.db
