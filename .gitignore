@@ -22,6 +22,10 @@ data/queue.json
 # Cookies (sensitive auth data)
 data/cookies/
 
+# Reference images/videos (personal files, can be large)
+data/references/*
+!data/references/.gitkeep
+
 # OS
 .DS_Store
 Thumbs.db

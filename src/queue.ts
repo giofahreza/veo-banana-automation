@@ -4,6 +4,7 @@ import { GenerationType, PromptTask, QueueState } from './types';
 
 const QUEUE_FILE = path.resolve(__dirname, '../data/queue.json');
 const PROMPTS_FILE = path.resolve(__dirname, '../data/prompts.txt');
+const ROOT = path.resolve(__dirname, '..');
 
 export function loadOrInitQueue(): QueueState {
   if (fs.existsSync(QUEUE_FILE)) {
@@ -22,10 +23,11 @@ export function loadOrInitQueue(): QueueState {
   const raw = fs.readFileSync(PROMPTS_FILE, 'utf-8');
   const prompts = parsePrompts(raw);
 
-  const tasks: PromptTask[] = prompts.map(({ prompt, type }, i) => ({
+  const tasks: PromptTask[] = prompts.map(({ prompt, type, referencePath }, i) => ({
     id: `task-${String(i + 1).padStart(3, '0')}`,
     prompt,
     type,
+    ...(referencePath ? { referencePath } : {}),
     status: 'pending',
     createdAt: new Date().toISOString(),
   }));
@@ -65,6 +67,11 @@ export function updateTask(state: QueueState, taskId: string, updates: Partial<P
  *     (plain text, multi-line, or JSON — passed as-is to Gemini)
  *   - Without "---" separators, each non-empty non-comment line = one prompt
  *
+ * Reference file (optional):
+ *   Add  ref: <path>  anywhere in the block to attach a local image or video
+ *   as a reference. The path is relative to the project root or absolute.
+ *   Put your reference files in  data/references/  (gitignored).
+ *
  * Examples:
  *   [video]
  *   A cat jumping in slow motion
@@ -73,9 +80,13 @@ export function updateTask(state: QueueState, taskId: string, updates: Partial<P
  *   A sunset over the ocean, editorial style
  *   ---
  *   [image]
+ *   ref: data/references/john.jpg
+ *   This person hiking in the Swiss Alps, same face and features, photorealistic
+ *   ---
+ *   [image]
  *   { "role": "...", ... }
  */
-function parsePrompts(raw: string): Array<{ prompt: string; type: GenerationType }> {
+function parsePrompts(raw: string): Array<{ prompt: string; type: GenerationType; referencePath?: string }> {
   const stripped = raw
     .split('\n')
     .filter(line => !line.trimStart().startsWith('#'))
@@ -88,15 +99,26 @@ function parsePrompts(raw: string): Array<{ prompt: string; type: GenerationType
     : stripped.split('\n').map(l => l.trim()).filter(l => l.length > 0);
 
   return blocks.map(block => {
-    const firstLine = block.split('\n')[0].trim().toLowerCase();
-    if (firstLine === '[image]') {
-      return { type: 'image' as GenerationType, prompt: block.slice(firstLine.length + 1).trim() };
+    const lines = block.split('\n');
+    const firstLine = lines[0].trim().toLowerCase();
+
+    // Determine type from first line tag
+    let type: GenerationType = 'video';
+    let bodyLines = lines;
+    if (firstLine === '[image]') { type = 'image'; bodyLines = lines.slice(1); }
+    else if (firstLine === '[video]') { type = 'video'; bodyLines = lines.slice(1); }
+
+    // Extract optional ref: line (can appear anywhere in the body)
+    let referencePath: string | undefined;
+    const refIdx = bodyLines.findIndex(l => /^ref\s*:/i.test(l.trim()));
+    if (refIdx !== -1) {
+      const refValue = bodyLines[refIdx].replace(/^ref\s*:\s*/i, '').trim();
+      referencePath = path.isAbsolute(refValue) ? refValue : path.resolve(ROOT, refValue);
+      bodyLines = bodyLines.filter((_, i) => i !== refIdx);
     }
-    if (firstLine === '[video]') {
-      return { type: 'video' as GenerationType, prompt: block.slice(firstLine.length + 1).trim() };
-    }
-    // No tag — default to video
-    return { type: 'video' as GenerationType, prompt: block };
+
+    const prompt = bodyLines.join('\n').trim();
+    return { type, prompt, ...(referencePath ? { referencePath } : {}) };
   });
 }
 

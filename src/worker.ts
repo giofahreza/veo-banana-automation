@@ -22,6 +22,9 @@ const SEL = {
   createImageBtn:  'button[aria-label*="Create image"]',
   imageModeActive: 'button[aria-label="Deselect Create image"]',
   imageDownloadBtn: 'button[aria-label="Download full-sized image"]',
+
+  // ── UPLOAD ──
+  uploadMenuBtn: 'button[aria-label="Open upload file menu"]',
 } as const;
 
 // Regex to extract remaining quota from "You can generate N more videos today"
@@ -104,6 +107,9 @@ export class VeoWorker {
   async generate(task: PromptTask): Promise<string> {
     await this.openFreshConversation();
     await this.activateMode(task.type);
+    if (task.referencePath) {
+      await this.attachReference(task.referencePath);
+    }
     await this.enterPrompt(task.prompt);
     await this.submit();
     const outputPath = task.type === 'image'
@@ -132,6 +138,58 @@ export class VeoWorker {
       await page.click(SEL.createVideoBtn);
       await page.waitForSelector(SEL.videoModeActive, { timeout: 10000 });
     }
+    await this.randomDelay(400, 700);
+  }
+
+  /**
+   * Attach a local reference image/video to the current prompt.
+   *
+   * Gemini's upload button opens a system file-chooser dialog. Playwright
+   * intercepts the dialog and injects the file directly — no manual picking
+   * needed. After upload Gemini shows a thumbnail chip in the input area;
+   * we wait for it before proceeding so the file is ready when we submit.
+   */
+  private async attachReference(filePath: string): Promise<void> {
+    const page = this.page!;
+
+    if (!fs.existsSync(filePath)) {
+      throw new Error(`Reference file not found: ${filePath}`);
+    }
+
+    console.log(`[worker] Attaching reference: ${path.basename(filePath)}`);
+
+    // Register the file-chooser listener BEFORE clicking so we don't miss it
+    const fileChooserPromise = page.waitForEvent('filechooser', { timeout: 10_000 });
+
+    // Open the upload menu
+    await page.click(SEL.uploadMenuBtn);
+
+    // Gemini shows a submenu — click "Upload from device" (or similar text)
+    // Try a few aria-labels / text variants across locales
+    const uploadFromDeviceSelector = [
+      'button:has-text("Upload from device")',
+      'button:has-text("Upload from computer")',
+      'button:has-text("Upload")',
+      '[role="menuitem"]:has-text("Upload")',
+    ].join(', ');
+
+    await page.waitForSelector(uploadFromDeviceSelector, { timeout: 5_000 });
+    await page.click(uploadFromDeviceSelector);
+
+    // Hand off the file to the system file chooser
+    const fileChooser = await fileChooserPromise;
+    await fileChooser.setFiles(filePath);
+
+    // Wait for Gemini to show the attachment thumbnail in the input area,
+    // confirming the file was accepted before we type the prompt
+    await page.waitForSelector('[aria-label*="Remove attachment"], [aria-label*="attachment"], .file-chip, img[alt*="attachment"]', {
+      timeout: 15_000,
+    }).catch(() => {
+      // Thumbnail selector may vary; a short fixed delay is the fallback
+      console.warn('[worker] Could not detect attachment thumbnail — continuing after delay');
+      return this.randomDelay(2_000, 3_000);
+    });
+
     await this.randomDelay(400, 700);
   }
 

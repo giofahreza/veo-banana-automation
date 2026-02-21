@@ -5,52 +5,13 @@
 #   - First line of each block: [video] or [image]  (default: video)
 #   - Prompt body can be plain text, multi-line text, or a JSON block
 #   - Lines starting with # are ignored
+#
+# REFERENCE FILE (optional):
+#   Add  ref: <path>  inside any block to attach a local image or video as a
+#   reference. Path is relative to the project root or can be absolute.
+#   Drop your reference files into  data/references/  (gitignored).
 # ─────────────────────────────────────────────────────────────────────────────
 
 [image]
-A cyberpunk Tokyo street at night, neon reflections on wet pavement, cinematic composition, ultra-detailed, 8K
-
----
-
-[image]
-A serene Japanese zen garden in autumn, golden maple leaves falling, soft morning mist, hyper-realistic photography
-
----
-
-[image]
-An astronaut standing on the surface of Mars, watching a double sunset, epic wide-angle shot, photorealistic
-
----
-
-[image]
-A cozy vintage coffee shop interior, warm golden lighting, rain outside the window, film photography aesthetic
-
----
-
-[image]
-A majestic dragon soaring above snow-capped mountain peaks, dramatic storm clouds, fantasy epic art style
-
----
-
-[image]
-A futuristic underwater city with bioluminescent architecture, deep ocean blue tones, concept art style
-
----
-
-[image]
-A classic American diner in the 1950s, chrome details, neon signs, jukebox, cinematic still photography
-
----
-
-[image]
-A magical enchanted forest at twilight, giant glowing mushrooms, fireflies, fairy tale atmosphere, digital painting
-
----
-
-[image]
-Portrait of a wise elderly wizard, intricate robes, long silver beard, holding a glowing staff, Rembrandt lighting
-
----
-
-[image]
-A pristine tropical beach at golden hour, crystal clear turquoise water, white sand, no people, aerial drone shot
+ref: data/references/test.jpg
+Same person as in the photo, standing on a busy Tokyo street at night, surrounded by neon lights and reflections on wet pavement, candid travel photography style, 35mm film

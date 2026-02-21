@@ -1,7 +1,7 @@
 {
-  "name": "veo-auto",
+  "name": "veo-and-banana-automation",
   "version": "1.0.0",
-  "description": "Automate Veo 3 video generation via Gemini web UI",
+  "description": "Automate Veo video generation and Banana image generation via Gemini web UI",
   "scripts": {
     "start": "ts-node src/index.ts",
     "inspect": "ts-node src/inspect.ts",

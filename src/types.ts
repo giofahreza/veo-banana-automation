@@ -11,6 +11,8 @@ export interface PromptTask {
   id: string;
   prompt: string;
   type: GenerationType;
+  /** Absolute path to a local image/video used as reference for generation. */
+  referencePath?: string;
   status: 'pending' | 'in_progress' | 'done' | 'failed';
   accountId?: string;
   outputFile?: string;
